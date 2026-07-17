@@ -27,11 +27,9 @@ public class TrackLyricsService {
         TrackBasicInfo track = repository.findTrackWithArtist(trackId)
                 .orElseThrow(() -> new TrackNotFoundException(trackId));
 
-        LyricApiResponse apiResponse = lyricsClient.getLyrics(track.artistName(), track.trackTitle());
-
-        if (apiResponse == null || apiResponse.lyrics() == null || apiResponse.lyrics().isBlank()){
-            throw new LyricsNotFoundException(track.trackTitle(), track.artistName());
-        }
+        LyricApiResponse apiResponse = lyricsClient.getLyrics(track.artistName(), track.trackTitle())
+                .filter(response -> response.lyrics() != null && !response.lyrics().isBlank())
+                .orElseThrow( () -> new LyricsNotFoundException(track.trackTitle(), track.artistName()));
 
         List<String> lines = Arrays.asList(apiResponse.lyrics().split("\n"));
 

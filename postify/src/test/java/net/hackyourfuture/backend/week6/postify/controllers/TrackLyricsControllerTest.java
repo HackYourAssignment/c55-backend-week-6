@@ -9,6 +9,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Optional;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -27,10 +29,10 @@ class TrackLyricsControllerTest{
     void getLyrics_existingTrack_returnsLyrics() throws Exception{
 
         when(lyricsClient.getLyrics("Billie Eilish", "LUNCH"))
-                .thenReturn(new LyricApiResponse("""
+                .thenReturn(Optional.of(new LyricApiResponse("""
                         Line 1
                         Line 2
-                        """));
+                        """)));
 
         mockMvc.perform(get("/tracks/41/lyrics"))
                 .andExpect(status().isOk())
@@ -54,7 +56,7 @@ class TrackLyricsControllerTest{
     void getLyrics_existingTrackButNoLyrics_returns404() throws Exception {
 
         when(lyricsClient.getLyrics("Billie Eilish", "LUNCH"))
-                .thenReturn(new LyricApiResponse(""));
+                .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/tracks/41/lyrics"))
                 .andExpect(status().isNotFound())

@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.util.Optional;
+
 @Service
 public class LyricsClient {
     private final RestClient lyricsRestClient;
@@ -14,16 +16,24 @@ public class LyricsClient {
         this.lyricsRestClient = lyricsRestClient;
     }
 
-    public LyricApiResponse getLyrics(String artistName, String trackTitle){
+    public Optional<LyricApiResponse> getLyrics(String artistName, String trackTitle){
         try {
-            return lyricsRestClient.get()
+            LyricApiResponse response = lyricsRestClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/v1/{artist}/{title}")
                             .build(artistName, trackTitle))
                     .retrieve()
                     .body(LyricApiResponse.class);
+
+            if (response == null) {
+                throw new IllegalStateException(
+                        "Lyrics API returned 200 OK with empty body for artist=%s, title=%s"
+                                .formatted(artistName, trackTitle));
+            }
+
+            return Optional.of(response);
         } catch(HttpClientErrorException.NotFound ex){
-            return null;
+            return Optional.empty();
         }
 
     }
